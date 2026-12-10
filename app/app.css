@@ -1,0 +1,129 @@
+/* The app frame on the product kit. One column, the tool first; the what/who/price strip sits in the header and
+   shortens to the price alone on phones. Motion only on the "Done" line (200 ms), none under "reduce motion". */
+body { margin: 0; }
+.as-header { flex-wrap: wrap; row-gap: 6px; }
+.as-brand { font-weight: 650; text-decoration: none; color: var(--sk-text); white-space: nowrap; }
+.as-brand::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 3px; background: var(--sk-accent); vertical-align: 1px; }
+.as-strip { display: flex; gap: 6px 14px; flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--sk-text-muted); text-decoration: none; overflow: hidden; }
+.as-strip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-strip__price { color: var(--sk-accent); flex: none; }
+.as-strip--pro .as-strip__price { visibility: hidden; } /* Pro: no price, same space, so the header never jumps (gate.js paintStrip) */
+.as-strip:hover .as-strip__what { color: var(--sk-text); text-decoration: underline; }
+.as-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.as-main { max-width: 760px; width: 100%; margin: 0 auto; padding: 24px; box-sizing: border-box; }
+.as-tool { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.as-input { width: 100%; box-sizing: border-box; min-height: 160px; resize: vertical; font-family: var(--sk-mono); font-size: 14px; }
+.as-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.as-row--fill .sk-input { flex: 1 1 200px; min-width: 0; }
+.as-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sk-text-muted); }
+.as-review { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 12px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.as-review__text { flex: 1 1 220px; min-width: 0; }
+.as-msg { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--sk-text-muted); }
+.as-msg[data-kind="done"] { color: var(--sk-success); font-weight: 600; }
+.as-msg[data-kind="error"] { color: var(--sk-danger); }
+.as-land { animation: as-land 200ms var(--sk-ease) both; }
+.as-out { margin: 0; padding: 12px; max-height: 320px; overflow: auto; border: 1px solid var(--sk-line); border-radius: 8px; background: var(--sk-bg); font-family: var(--sk-mono); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.as-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.as-h1 { margin: 0; font-size: 22px; letter-spacing: -0.015em; }
+.as-h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; } /* script focus on open: ring only from the keyboard */
+.as-h3 { margin: 16px 0 8px; font-size: 15px; }
+.as-card { margin-bottom: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.as-card p { margin: 0; line-height: 1.45; }
+.as-compare { margin: 0; padding-left: 18px; line-height: 1.5; }
+.as-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; padding: 16px 24px; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
+.as-foot a { color: var(--sk-text-muted); }
+@keyframes as-land { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) { .as-strip__what, .as-strip__who { display: none; } .as-main { padding: 16px; } }
+@media (max-width: 360px) { .as-header { padding: 8px 12px; } .as-end .sk-btn { padding-left: 10px; padding-right: 10px; } }
+@media (prefers-reduced-motion: reduce) { .as-land { animation: none; } }
+/* Task 3031: the account card (kit fields and buttons; only the layout here) */
+.as-account__form { display: flex; flex-direction: column; gap: 12px; }
+.as-account__actions { justify-content: flex-start; gap: 10px 18px; }
+.as-account__link { color: var(--sk-text); font-size: 14px; }
+.as-account__who { font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .as-account__form .sk-btn--primary { width: 100%; } }
+#open-signin[hidden] { display: none; }
+
+/* Pagewend (task 3094): the drop zone, then the book. Each page keeps its own shape (width/height and aspect-ratio). */
+.pw-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 260px; padding: 28px 20px; text-align: center; border: 2px dashed var(--sk-line); border-radius: var(--sk-radius-lg); box-sizing: border-box; transition: border-color 150ms var(--sk-ease), background 150ms var(--sk-ease); }
+.pw-drop:focus-visible { outline: 2px solid var(--sk-accent); outline-offset: 3px; }
+.pw-drop--over { border-color: var(--sk-accent); background: color-mix(in srgb, var(--sk-accent) 8%, transparent); }
+.pw-drop__title { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; }
+.pw-drop__hint { margin: 0; max-width: 46ch; color: var(--sk-text-muted); font-size: 15px; }
+.pw-drop__pick { margin: 8px 0 0; }
+.pw-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pw-msg { margin: 12px 0 0; min-height: 1.4em; font-size: 14px; color: var(--sk-text-muted); }
+.pw-msg[data-kind="done"] { color: var(--sk-success); font-weight: 600; }
+.pw-msg[data-kind="error"] { color: var(--sk-danger); }
+.pw-land { animation: as-land 250ms var(--sk-ease) both; }
+.pw-progress { display: block; width: 100%; height: 6px; margin-top: 8px; accent-color: var(--sk-accent); }
+.pw-book { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; outline: none; }
+.pw-book:focus-visible { outline: 2px solid var(--sk-accent); outline-offset: 4px; border-radius: var(--sk-radius-lg); }
+/* Task 3127: the kit rings every focused element (.sk-root :focus-visible, a box-shadow), which drew a frame round the whole
+   book at 320 (runs 48548483867 and 48551732916). The viewer keeps its own shadow; its page label carries the ring (viewer.css). */
+.sk-root .pw-viewer.pw-v:focus-visible { box-shadow: var(--sk-shadow-1); outline: none; }
+.pw-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pw-title { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.pw-modes { display: flex; gap: 6px; }
+.pw-modes [aria-pressed="true"] { border-color: var(--sk-accent); }
+.pw-stage { display: flex; justify-content: center; align-items: center; gap: 0; min-height: 200px; padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--sk-text) 6%, transparent); cursor: pointer; }
+.pw-page { display: block; height: auto; width: auto; max-width: 100%; max-height: min(72vh, 900px); background: #fff; box-shadow: var(--sk-shadow-2); }
+.pw-stage[data-count="2"] .pw-page { max-width: 50%; }
+.pw-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pw-label { margin: 0; font-size: 14px; color: var(--sk-text-muted); text-align: center; }
+@media (max-width: 420px) { .pw-stage { padding: 8px; } .pw-nav .sk-btn { padding-inline: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pw-land { animation: none; } .pw-drop { transition: none; } }
+.pw-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.pw-export__hint { margin: 0; flex: 1 1 240px; font-size: 14px; color: var(--sk-text-muted); }
+/* Task 3094 slice 2: the book viewer (viewer.css) sits on a dark panel; the Links list under it. */
+/* Task 3120 FEEL: the book sits on a calm, slightly lit surface (kit tokens only), not a grey box */
+.pw-viewer { background: radial-gradient(120% 85% at 50% 42%, var(--sk-surface-raised), var(--sk-surface) 70%); box-shadow: var(--sk-shadow-1); border: 1px solid var(--sk-line); border-radius: 12px; padding: 12px; height: calc(100dvh - 16px); min-height: 460px; max-height: 1100px; scroll-margin-top: 8px; }
+/* Task 3115: an open book gets the width it needs; the drop screen keeps its narrow column */
+.as-main:has(.pw-book:not([hidden])) { max-width: 1240px; }
+.pw-links { display: grid; gap: 6px; }
+.pw-links__h { margin: 0; font-size: 16px; }
+.pw-links__sum, .pw-links__hint { margin: 0; }
+.pw-links__hint { opacity: 0.75; font-size: 14px; }
+.pw-links__dropped { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .pw-viewer { padding: 6px; border-radius: 8px; } }
+
+/* The Export panel: three formats side by side, stacked on phones (task 3094 slice 3). */
+.pw-exports { display: grid; gap: 10px; }
+.pw-exports__h { margin: 0; font-size: 18px; }
+.pw-exports__lead { margin: 0; color: var(--sk-text-muted); font-size: 14px; }
+.pw-fmts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.pw-fmt { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); }
+.pw-fmt > .sk-btn { margin-top: auto; align-self: flex-start; max-width: 100%; white-space: normal; text-align: left; }
+.pw-fmt__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; }
+.pw-fmt__title { font-size: 15px; overflow-wrap: anywhere; }
+.pw-fmt__tag { flex: none; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .8; }
+.pw-fmt__tag--pro { color: var(--sk-accent); opacity: 1; }
+.pw-fmt__line, .pw-fmt__note { margin: 0; font-size: 14px; color: var(--sk-text-muted); overflow-wrap: anywhere; }
+.pw-fmt__size { margin: 0; font-size: 14px; font-weight: 600; }
+.pw-heavy { margin: 0; padding-left: 18px; font-size: 14px; color: var(--sk-warning); }
+/* Task 3106: the catalog button, the lifting first page, the Look panel (fixed rows and a reserved nudge line, so a
+   choice never moves the layout). */
+.pw-drop { position: relative; }
+.pw-drop__try { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin: 4px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.pw-lift { position: absolute; z-index: 5; display: block; background: #fff; border-radius: 3px; box-shadow: 0 14px 34px rgb(0 0 0 / 0.35); pointer-events: none; }
+.pw-look { display: grid; gap: 10px; }
+.pw-look__h, .pw-look__lead { margin: 0; }
+.pw-look__lead, .pw-look__note { margin: 0; font-size: 14px; color: var(--sk-text-muted); }
+.pw-look__row { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; align-items: center; gap: 8px 12px; min-height: 44px; }
+.pw-look__label { font-weight: 600; font-size: 14px; }
+.pw-look__ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.pw-look__ctl [aria-pressed="true"] { border-color: var(--sk-accent); }
+.pw-look__text { flex: 1; min-width: 0; max-width: 420px; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--sk-line); background: transparent; color: inherit; }
+.pw-look__color { width: 52px; height: 36px; padding: 2px; border: 1px solid var(--sk-line); border-radius: 8px; background: transparent; cursor: pointer; }
+.pw-look__slot { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--sk-line); border-radius: 8px; overflow: hidden; font-size: 12px; color: var(--sk-text-muted); }
+.pw-look__thumb { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.pw-look__thumb[hidden], .pw-look__none[hidden], .pw-look button[hidden] { display: none; }
+.pw-look__nudge { margin: 0; min-height: 2.8em; font-size: 14px; color: var(--sk-text-muted); }
+.pw-look__nudge[data-kind="nudge"] { color: var(--sk-text); }
+@media (max-width: 420px) { .pw-look__row { grid-template-columns: 1fr; gap: 4px; } }
+.pw-small { display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--sk-line); }
+.pw-small__h, .pw-small__lead, .pw-small__line { margin: 0; }
+.pw-small__lead, .pw-small__line { font-size: 14px; color: var(--sk-text-muted); min-height: 1.4em; }
+.pw-small__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pw-small__label { font-size: 14px; font-weight: 600; }
+.pw-small__sel { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--sk-line); background: transparent; color: inherit; }

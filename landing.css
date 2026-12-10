@@ -1,0 +1,75 @@
+/* The landing page on the SKILLMERC product kit, dark only. One focal point (the headline), the price in plain sight,
+   short page. Motion: the hero settles in over 220 ms and stays still under "reduce motion" (company/quality.md FEEL). */
+.lp { margin: 0; background: var(--sk-bg); color: var(--sk-text); font-family: var(--sk-font); -webkit-font-smoothing: antialiased; }
+.lp a:not(.sk-btn) { color: inherit; } /* buttons keep the kit's colours: the primary CTA was near-white on light indigo (REVIEW-LAUNCH-2854 F1) */
+.lp a.sk-btn--primary { color: var(--sk-on-accent); }
+.lp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1040px; margin: 0 auto; padding: 16px 24px; }
+.lp-brand { font-weight: 650; font-size: 17px; letter-spacing: -0.01em; text-decoration: none; }
+.lp-brand::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: var(--sk-accent); vertical-align: 1px; }
+.lp-main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.lp-hero { padding: 56px 0 40px; max-width: 760px; animation: lp-in 220ms var(--sk-ease) both; }
+.lp-what { margin: 0; font-size: clamp(32px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+.lp-who { margin: 16px 0 0; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.45; color: var(--sk-text-muted); text-wrap: pretty; }
+.lp-price { display: inline-block; margin: 20px 0 0; padding: 6px 12px; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); font-size: 15px; line-height: 1.4; color: var(--sk-text); background: var(--sk-surface); }
+.lp-price strong { color: var(--sk-accent); font-weight: 650; white-space: nowrap; }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.lp-trust { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.lp-shots { margin: 8px 0 48px; display: grid; gap: 16px; }
+.lp-shot { margin: 0; border: 1px solid var(--sk-line); border-radius: var(--sk-radius-lg); overflow: hidden; background: var(--sk-surface); box-shadow: var(--sk-shadow-panel); }
+.lp-shot img { display: block; width: 100%; height: auto; }
+.lp-shot figcaption { padding: 10px 14px; font-size: 13px; color: var(--sk-text-muted); border-top: 1px solid var(--sk-line); }
+.lp-h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.015em; font-weight: 650; }
+.lp-how { padding: 24px 0 40px; border-top: 1px solid var(--sk-line); }
+.lp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.lp-steps li { counter-increment: s; padding: 16px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); font-size: 15px; line-height: 1.45; }
+.lp-steps li::before { content: counter(s); display: block; margin-bottom: 8px; font-family: var(--sk-mono); font-size: 13px; color: var(--sk-accent); }
+.lp-plans { padding: 24px 0 48px; border-top: 1px solid var(--sk-line); }
+.lp-plan-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.lp-plan { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); }
+.lp-plan--pro { border-color: var(--sk-accent); }
+.lp-plan h3 { margin: 0; font-size: 17px; }
+.lp-plan .lp-plan__price { margin: 0; color: var(--sk-text); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lp-plan__price span { font-size: 15px; font-weight: 400; color: var(--sk-text-muted); }
+.lp-plan p { margin: 0; color: var(--sk-text-muted); line-height: 1.45; }
+.lp-plan .lp-buy { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.lp-soon { font-size: 14px; color: var(--sk-text-muted); }
+.lp-fine { margin: 16px 0 0; font-size: 14px; color: var(--sk-text-muted); }
+.lp-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; width: calc(100% - 48px); max-width: 992px; margin: 0 auto; padding: 24px 0; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
+.lp-foot a { color: var(--sk-text-muted); }
+.lp-foot a:hover { color: var(--sk-text); }
+@keyframes lp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .lp-hero { padding: 28px 0 28px; }
+  .lp-steps, .lp-plan-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) { .lp-top, .lp-main { padding-left: 16px; padding-right: 16px; } .lp-foot { width: calc(100% - 32px); } .lp-cta .sk-btn { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .lp-hero { animation: none; } }
+/* Task 3111: the top of the page is a book. Wide: the words left, the book right; narrow: the book under the price.
+   Release review 3134 ruling 5: the book is a real picture of our Larkholt catalog (src/landing/shots/, HERO_SHOT in
+   scripts/build.mjs), with width and height set in the HTML so nothing below moves while it loads; it scales to its
+   column and never overflows. "Try with our catalog" swaps in the real, live book. */
+.lp-open { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 40px; align-items: center; }
+@media (min-width: 960px) { .lp-open { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .lp-open .lp-hero { padding-bottom: 56px; } }
+.lp-stage { padding: 0 0 40px; }
+.lp-book { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border-radius: 8px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
+.lp-try { display: flex; justify-content: center; margin: 20px 0 0; }
+.lp-tool:empty { display: none; }
+.lp-stage--live .lp-book { display: none; }
+.lp-for, .lp-keep, .lp-faq, .lp-close { padding: 24px 0 40px; border-top: 1px solid var(--sk-line); }
+.lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.lp-cards li { padding: 16px; border: 1px solid var(--sk-line); border-radius: 12px; background: var(--sk-surface); font-size: 15px; line-height: 1.5; color: var(--sk-text-muted); }
+.lp-cards strong, .lp-steps strong { display: block; margin-bottom: 6px; color: var(--sk-text); font-weight: 600; }
+.lp-steps li { color: var(--sk-text-muted); }
+.lp-table-wrap { overflow-x: auto; margin: 0 0 16px; }
+.lp-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.lp-table th, .lp-table td { padding: 10px 12px; border-bottom: 1px solid var(--sk-line); text-align: left; vertical-align: top; }
+.lp-table thead th { font-weight: 650; color: var(--sk-text); }
+.lp-table tbody th { font-weight: 400; color: var(--sk-text-muted); }
+.lp-once { margin: 0 0 20px; }
+.lp-list { margin: 0; padding: 0 0 0 20px; display: grid; gap: 10px; max-width: 760px; line-height: 1.55; color: var(--sk-text-muted); }
+.lp-faq dl { margin: 0; max-width: 760px; }
+.lp-faq dt { margin: 18px 0 4px; font-weight: 600; }
+.lp-faq dt:first-child { margin-top: 0; }
+.lp-faq dd { margin: 0; color: var(--sk-text-muted); line-height: 1.55; }
+.lp-close .lp-cta { margin-top: 8px; }
+@media (max-width: 720px) { .lp-cards { grid-template-columns: 1fr; } .lp-table th, .lp-table td { padding: 8px 6px; font-size: 14px; } }
