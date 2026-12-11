@@ -1,7 +1,7 @@
 import { browserLicence } from "./licence.js";
 import { useLicence, isPro, paintStrip, saleOpen } from "./gate.js";
 import { mountTool } from "./tool.js";
-import { renderLicence, useAccount } from "./licence-view.js";
+import { renderLicence, useAccount, endedNotice } from "./licence-view.js";
 import { browserAccount } from "./account.js";
 import { t } from "./strings.js";
 import config from "./config.js";
@@ -24,6 +24,7 @@ function paintPlan() {
   if (account) { const who = account.status(); const b = $("open-signin"); b.hidden = false; b.textContent = t(who ? "acct.openSigned" : "acct.open"); }
 }
 function showPro(message = null, focusId = null) {
+  $("ended-notice")?.remove();
   toolBox.hidden = true; proBox.hidden = false;
   renderLicence(proBox, licence, { onChange: paintPlan, onBack: showTool, message: message && { kind: "info", ...message }, focusId });
 }
@@ -36,4 +37,6 @@ $("open-pro").textContent = t(saleOpen() ? "licView.open" : "licView.openSoon");
 mountTool(toolBox, { isPro, onNeedPro: (m) => showPro(m), onFinish: () => { counter.finish(); import("./review-ask.js").then((m) => m.offerReview(toolBox, config), () => {}); } });
 paintPlan();
 if (account && location.hash === "#signin") showSignIn(); // the redeem page's "Open and sign in" link
-licence.validate().then(paintPlan, paintPlan); // at most once a day; network trouble never turns Pro off
+function showEnded() { const n = endedNotice(licence, { onOpen: () => showPro() }); if (!n) return; const parts = [...n.childNodes]; n.replaceChildren(); toolBox.before(n); setTimeout(() => n.append(...parts), 100); }
+const afterCheck = () => { paintPlan(); showEnded(); };
+licence.validate().then(afterCheck, afterCheck); // at most once a day; network trouble never turns Pro off

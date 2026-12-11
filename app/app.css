@@ -30,6 +30,7 @@ body { margin: 0; }
 .as-card { margin-bottom: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .as-card p { margin: 0; line-height: 1.45; }
 #pro > .sk-notice { margin-bottom: 16px; }
+.as-ended { margin-bottom: 16px; } /* task 3169: the one-time "Pro has ended" notice above the tool */
 .as-compare { margin: 0; padding-left: 18px; line-height: 1.5; }
 .as-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; padding: 16px 24px; border-top: 1px solid var(--sk-line); font-size: 13px; color: var(--sk-text-muted); }
 .as-foot a { color: var(--sk-text-muted); }

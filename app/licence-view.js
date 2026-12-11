@@ -27,6 +27,7 @@ export function getProLink(cls = "sk-btn sk-btn--primary") {
 export function renderLicence(box, licence, { onChange, onBack, message = null, focusId = null, sale = saleOpen() } = {}) {
   box.textContent = "";
   const st = licence.status();
+  if (st.endNotice) licence.endNoticeSeen?.(); // this screen shows the ended line itself: the app notice is not shown again
   const soon = !sale && !st.pro;
   const redraw = (m, f = null) => renderLicence(box, licence, { onChange, onBack, message: m, focusId: f, sale });
   const title = el("h1", "as-h1", t(soon ? "licView.titleSoon" : "licView.title")); title.tabIndex = -1;
@@ -53,7 +54,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
       busy(free, t("licView.freeing"));
       const r = await licence.deactivate();
       onChange?.();
-      redraw({ kind: r.seatMayBeHeld ? "info" : "success", ...r.message });
+      redraw({ kind: r.seatMayBeHeld || r.ended ? "info" : "success", ...r.message });
     });
     card.append(el("div", "as-row", [free, check]), el("p", "sk-muted", t("licView.freeHint")));
   } else if (soon) {
@@ -88,6 +89,18 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
   ]));
   const want = focusId && box.querySelector?.(`#${focusId}`);
   (want || title).focus?.();
+}
+
+export function endedNotice(licence, { onOpen } = {}) {
+  const st = licence.status();
+  if (st.pro || !st.endNotice) return null;
+  licence.endNoticeSeen?.();
+  const n = el("div", "sk-notice sk-notice--info as-ended", [noticeIcon("info"), el("p", "sk-notice__title", t("lic.stopped.title")), el("p", "sk-notice__body", t("lic.stopped.body"))]);
+  n.id = "ended-notice"; n.setAttribute("role", "status");
+  const open = button(t("lic.endedNotice.open"), "sk-btn--sm", () => { n.remove(); onOpen?.(); });
+  const close = button(t("lic.endedNotice.close"), "sk-btn--sm", () => n.remove());
+  n.append(el("div", "sk-notice__actions", [open, close]));
+  return n;
 }
 
 function button(label, cls, onClick) {

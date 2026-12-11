@@ -11,9 +11,10 @@ export const STORAGE_ITEM = `${APP.slug}.licence`;
 export const VALIDATE_EVERY_MS = 24 * 60 * 60 * 1000;
 export const TIMEOUT_MS = 8000;
 export const STALE_AFTER_MS = 7 * VALIDATE_EVERY_MS; // "Pro (not checked lately)": still Pro, said honestly
-export const STOP_CODES = Object.freeze(["invalid_license_key", "license_expired", "license_not_found", "install_not_found"]);
+export const STOP_CODES = Object.freeze(["invalid_license_key", "license_expired", "license_cancelled", "license_not_found", "install_not_found"]);
 const SEAT_CODES = ["license_utilized"];
-const STOP_REASON = { invalid_license_key: "cancelled_or_freed", license_expired: "expired", license_not_found: "not_found", install_not_found: "not_found" };
+const STOP_REASON = { invalid_license_key: "cancelled_or_freed", license_expired: "expired", license_cancelled: "cancelled", license_not_found: "not_found", install_not_found: "not_found" };
+export const safeCode = (c) => (typeof c === "string" ? c.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40) : "");
 
 export function freemiusTime(s) {
   if (!s || typeof s !== "string") return null;
@@ -52,7 +53,7 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
       try { data = await res.json(); } catch { return { kind: "trouble" }; }
       if (!data || typeof data !== "object") return { kind: "trouble" };
       if (res.ok && !data.error) return { kind: "ok", data };
-      const code = data.error && typeof data.error.code === "string" ? data.error.code : null;
+      const code = data.error ? safeCode(data.error.code) : "";
       return code ? { kind: "error", code } : { kind: "trouble" };
     })();
     try { return await Promise.race([run, timeout]); } finally { clearTimeout(timer); }
@@ -72,7 +73,7 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
 
   function stop(s, reason) {
     const { key, ...rest } = s;
-    const next = { ...rest, keyEnding: key ? String(key).slice(-4) : s.keyEnding ?? null, status: "stopped", reason, lastCheckedAt: now() };
+    const next = { ...rest, keyEnding: key ? String(key).slice(-4) : s.keyEnding ?? null, status: "stopped", reason, lastCheckedAt: now(), endNotice: true };
     save(next);
     return { ok: true, pro: false, stopped: true, message: { title: t("lic.stopped.title"), body: t("lic.stopped.body") } };
   }
@@ -100,11 +101,11 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
     const r = await call("POST", `${base()}/licenses/activate.json`, { uid, license_key: key, title: APP.name, version });
     if (r.kind === "trouble") return { ok: false, code: "trouble", message: { title: t("lic.trouble.title"), body: t("lic.troubleSent.body") } };
     if (r.kind === "error") {
-      const which = r.code === "invalid_license_key" || r.code === "license_not_found" ? "wrongKey" : SEAT_CODES.includes(r.code) ? "seats" : r.code === "license_expired" ? "ended" : "other";
+      const which = r.code === "invalid_license_key" || r.code === "license_not_found" ? "wrongKey" : SEAT_CODES.includes(r.code) ? "seats" : r.code === "license_expired" || r.code === "license_cancelled" ? "ended" : "other";
       return { ok: false, code: r.code, message: { title: t(`lic.${which}.title`, { n: config.seatsPerKey }), body: t(`lic.${which}.body`) } };
     }
     const installId = r.data.install_id != null ? String(r.data.install_id) : null;
-    if (!installId) return trouble();
+    if (!installId) return { ok: false, code: "trouble", message: { title: t("lic.trouble.title"), body: t("lic.troubleSent.body") } }; // a 200 with no install id is not Freemius's answer: nobody gains Pro
     const at = now();
     save({ uid, key, installId, licenceId: r.data.license_id != null ? String(r.data.license_id) : null, planId: r.data.license_plan_id != null ? String(r.data.license_plan_id) : null,
       planName: typeof r.data.license_plan_name === "string" ? r.data.license_plan_name : null, expiration: null, quota: null, activated: null,
@@ -139,6 +140,7 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
         save({ ...s, note: "trouble" }); // an unknown code is not an explicit answer: Pro stays
         return { ok: false, pro: true, trouble: true, message: { title: t("lic.checkTrouble"), body: "" } };
       }
+      if (r.data.id == null) { save({ ...s, note: "trouble" }); return { ok: false, pro: true, trouble: true, message: { title: t("lic.checkTrouble"), body: "" } }; }
       const f = licenceFields(r.data);
       const exp = freemiusTime(f.expiration);
       if (f.cancelled) return stop(s, "cancelled");
@@ -150,15 +152,14 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
 
     async deactivate() {
       const s = load();
-      let reached = true;
+      let how = "freed";
       if (s.key && s.installId && config.productId) {
         const r = await call("POST", `${base()}/licenses/deactivate.json`, { uid: s.uid, install_id: Number(s.installId), license_key: s.key });
-        reached = r.kind !== "trouble";
+        how = r.kind === "trouble" ? "offline" : r.kind === "error" ? (STOP_CODES.includes(r.code) ? "ended" : "unsure") : r.data.id == null ? "unsure" : "freed";
       }
       save(s.uid ? { uid: s.uid, status: "free" } : { status: "free" });
-      return reached
-        ? { ok: true, seatMayBeHeld: false, message: { title: t("lic.freed.title"), body: t("lic.freed.body") } }
-        : { ok: true, seatMayBeHeld: true, message: { title: t("lic.freed.title"), body: t("lic.freedOffline.body") } };
+      const body = { freed: "lic.freed.body", ended: "lic.freedEnded.body", offline: "lic.freedOffline.body", unsure: "lic.freedUnsure.body" }[how];
+      return { ok: true, seatMayBeHeld: how === "offline" || how === "unsure", ended: how === "ended", message: { title: t("lic.freed.title"), body: t(body) } };
     },
 
     status() {
@@ -170,10 +171,11 @@ export function createLicence({ fetchFn, storage, now = () => Date.now(), random
         return { pro: true, label: stale ? t("lic.label.stale") : t("lic.label.pro"), detail: t(stale ? "lic.detail.stale" : "lic.detail.pro", { ending: keyEnding }),
           seats: s.activated != null && of != null ? { used: s.activated, of } : null, keyEnding, trouble: s.note === "trouble" };
       }
-      if (s.status === "stopped") return { pro: false, label: t("lic.label.stopped"), detail: t("lic.stopped.body"), seats: null, keyEnding };
+      if (s.status === "stopped") return { pro: false, label: t("lic.label.stopped"), detail: t("lic.stopped.body"), seats: null, keyEnding, endNotice: s.endNotice === true };
       return { pro: false, label: t("lic.label.free"), detail: t("lic.detail.free"), seats: null, keyEnding: null };
     },
     hasKey: () => !!load().key,
+    endNoticeSeen() { const s = load(); if (s.endNotice) { const { endNotice, ...rest } = s; save(rest); } },
   };
   return api;
 }
