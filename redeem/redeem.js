@@ -23,7 +23,7 @@ if (f) {
       code: f.code.value, email: f.email.value, name: f.fullname.value, website: f.website.value, accounts, password: accounts ? f.password.value : "" });
     if (r.step === "checkout" && accounts) {
       busy = false; btn.disabled = false; btn.textContent = label;
-      error("Our redeem service could not be reached just now, so redeem through the checkout instead: the total is 0.00 and it asks for no card. Your account is made after that: set a password on the password page with the same email.");
+      error("This page could not make your key just now, so redeem through the checkout instead: with a valid code the total is 0.00 and it asks for no card. Your account is made after that: set a password on the password page with the same email.");
       link("Open the checkout", r.url); link("Password page", RESET);
       return;
     }

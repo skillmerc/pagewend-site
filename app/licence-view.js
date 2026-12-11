@@ -37,7 +37,8 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
     n.setAttribute("role", message.kind === "error" ? "alert" : "status");
     box.append(n);
   }
-  if (ACCOUNT && (!st.pro || ACCOUNT.status())) box.append(accountCard(box, onChange, redraw));
+  const showAcct = !!ACCOUNT && (!st.pro || !!ACCOUNT.status()), acctFirst = showAcct && !!ACCOUNT.status();
+  if (acctFirst) box.append(accountCard(box, onChange, redraw));
   const card = el("section", "sk-card as-card");
   card.append(el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.plan")), el("span", `sk-pill sk-pill--${st.pro ? "pro" : "free"}`, st.label)]));
   card.append(el("p", "", soon ? t("licView.detailSoon") : st.detail));
@@ -76,6 +77,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
     card.append(el("h3", "as-h3", t("licView.haveKey")), form);
   }
   box.append(card);
+  if (showAcct && !acctFirst) box.append(accountCard(box, onChange, redraw));
   box.append(el("section", "sk-card as-card", soon ? [
     el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.sentTitle"))]),
     el("p", "", t("licView.privacySoon")),

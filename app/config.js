@@ -11,7 +11,7 @@ export default {
   ],
   "privacy": "Files you host. No share links, no reader stats.",
   "freeIncludes": "Books up to 24 pages, single page or spread view, and the folder export.",
-  "proIncludes": "Unlimited books, up to about 400 pages each.",
+  "proIncludes": "Books up to about 400 pages, one file to email, and saved looks.",
   "prices": {
     "currency": "USD",
     "free": 0,
@@ -19,7 +19,7 @@ export default {
     "proOnce": 29,
     "appsumo": 15
   },
-  "sale": false,
+  "sale": true,
   "wordpressExport": false,
   "seatsPerKey": 5,
   "freemius": {
@@ -29,14 +29,15 @@ export default {
       "proOnce": "85642",
       "appsumo": "85642"
     },
-    "redeemCheckoutUrl": ""
+    "redeemCheckoutUrl": "https://checkout.freemius.com/app/48430/plan/85642/licenses/5/?billing_cycle=lifetime"
   },
   "landingUrl": "https://pagewend.skillmerc.com/",
   "appUrl": "https://pagewend.skillmerc.com/app/",
   "redeemUrl": "https://pagewend.skillmerc.com/redeem/",
   "redeemProduct": "pagewend",
-  "accounts": false,
+  "accounts": true,
   "reviewUrl": "",
+  "redeemLinks": false,
   "support": "hello@skillmerc.com",
   "accent": "plum",
   "benchmarks": [
