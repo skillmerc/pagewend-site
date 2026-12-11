@@ -129,3 +129,4 @@ body { margin: 0; }
 .pw-small__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .pw-small__label { font-size: 14px; font-weight: 600; }
 .pw-small__sel { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--sk-line); background: transparent; color: inherit; }
+#plan-pill:not([data-painted]) { visibility: hidden; } /* task 3203: no Free flash before the stored plan is read */

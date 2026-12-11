@@ -1,7 +1,7 @@
 export const REDEEM_API = "https://api.skillmerc.com/api/redeem";
 export const TIMEOUT_MS = 80000; // longer than the service's worst case (five Freemius calls of up to 15 s each), so the page never leaves for the checkout while a key may still be made; most answers take 2 s
 export const CODE_RE = /^[A-Z0-9_-]{6,40}$/;
-export const SHOW = Object.freeze(["used", "busy", "stuck", "email", "rate"]);
+export const SHOW = Object.freeze(["code", "used", "busy", "stuck", "email", "rate"]);
 export const ACCOUNT_SHOW = Object.freeze(["password", "name", "account"]);
 export const PW_MIN = 10, PW_MAX = 128, NAME_MAX = 80;
 export const WORDS = Object.freeze({
@@ -10,6 +10,9 @@ export const WORDS = Object.freeze({
   honeypot: "That code did not work. Check it and try again.",
   noKey: "Your key was made but this page could not show it. It is on its way to your email.",
   badName: "Please enter your name (up to 80 characters).",
+  wait: "Getting your key. This can take up to half a minute, so keep this page open.",
+  code: "That code did not work. Check it against your AppSumo email and type it again. Already redeemed it? Then open the app and press Sign in instead.",
+  used: "This code was already redeemed, and its key went to the email used then. If that was you, open the app and press Sign in with that email and your password. If it was not you, email hello@skillmerc.com with your code.",
   badPassword: "Choose a password of 10 to 128 characters that is not your email and not a common password.",
 });
 
@@ -64,6 +67,6 @@ export async function requestKey({ fetchFn, api = REDEEM_API, product, checkout,
     if (typeof data.key === "string" && data.key.trim()) return { step: "key", key: data.key.trim(), message: typeof data.message === "string" ? data.message : "Pro key ready.", ...(accounts ? { account: !!data.account } : {}) };
     return { step: "show", error: "stuck", message: WORDS.noKey };
   }
-  if ((SHOW.includes(data.error) || (accounts && ACCOUNT_SHOW.includes(data.error))) && typeof data.message === "string") return { step: "show", error: data.error, message: data.message };
+  if ((SHOW.includes(data.error) || (accounts && ACCOUNT_SHOW.includes(data.error))) && typeof data.message === "string") return { step: "show", error: data.error, message: accounts && WORDS[data.error] ? WORDS[data.error] : data.message };
   return toCheckout(typeof data.error === "string" ? data.error : `status ${res.status}`);
 }

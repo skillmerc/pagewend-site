@@ -1,4 +1,4 @@
-import { requestKey } from "./redeem-core.js";
+import { requestKey, WORDS } from "./redeem-core.js";
 import { browserLicence } from "../app/licence.js";
 
 const f = document.getElementById("redeem");
@@ -18,6 +18,7 @@ if (f) {
     e.preventDefault();
     if (busy) return;
     clearError();
+    m.textContent = WORDS.wait;
     busy = true; btn.disabled = true; btn.textContent = "Getting your key...";
     const r = await requestKey({ fetchFn: (u, i) => globalThis.fetch(u, i), product: f.dataset.product, checkout: f.dataset.checkout,
       code: f.code.value, email: f.email.value, name: f.fullname.value, website: f.website.value, accounts, password: accounts ? f.password.value : "" });
@@ -31,9 +32,10 @@ if (f) {
     busy = false; btn.disabled = false; btn.textContent = label;
     if (r.step === "key") { typedEmail = f.email.value.trim(); if (accounts) f.password.value = ""; return done(r.key, r.account); }
     const field = { "bad-code": f.code, "bad-email": f.email, "bad-name": f.fullname, "bad-password": f.password }[r.step]
-      || { password: f.password, name: f.fullname, account: f.password, email: f.email, used: f.code, busy: f.code }[r.error] || null;
+      || { password: f.password, name: f.fullname, account: f.password, email: f.email, code: f.code, used: f.code, busy: f.code }[r.error] || null;
     error(r.message, field);
     if (r.error === "account") link("Reset the password", RESET);
+    if (accounts && (r.error === "code" || r.error === "used")) link("Open the app to sign in", document.getElementById("rd-open").href + "#signin");
   });
 }
 
@@ -54,7 +56,7 @@ async function done(key, account) {
     catch { const r = document.createRange(); r.selectNodeContents(out); getSelection().removeAllRanges(); getSelection().addRange(r); }
   });
   const a = await browserLicence().activate(key);
-  if (a.ok) { pro.textContent = `Pro is on in this browser. Open ${name} and every Pro feature is there.`; return; }
+  if (a.ok) { pro.textContent = `Pro is on in this browser. Open ${name} and every Pro feature is there.${accounts ? " You do not need to sign in here: Sign in is for your other browsers." : ""}`; return; }
   pro.setAttribute("data-error", "1");
   pro.textContent = `${a.message.title} Your key is safe above: open ${name}, press "Pro and license", paste it and press Activate.`;
   open.textContent = `Open ${name}`;

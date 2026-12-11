@@ -33,7 +33,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
   const title = el("h1", "as-h1", t(soon ? "licView.titleSoon" : "licView.title")); title.tabIndex = -1;
   box.append(el("div", "as-bar", [title, button(t("licView.back"), "", onBack)]));
   if (message) {
-    const n = el("div", `sk-notice sk-notice--${message.kind}`, [noticeIcon(message.kind), el("p", "sk-notice__title", message.title), message.body ? el("p", "sk-notice__body", message.body) : null]);
+    const n = el("div", `sk-notice sk-notice--${message.kind}`, [noticeIcon(message.kind), el("p", "sk-notice__title", message.title), " ", message.body ? el("p", "sk-notice__body", message.body) : null]);
     n.setAttribute("role", message.kind === "error" ? "alert" : "status");
     box.append(n);
   }
@@ -148,10 +148,11 @@ function accountCard(box, onChange, redraw) {
     const forgot = outLink("as-account__link", t("acct.forgot"), RESET_URL); forgot.id = "acct-forgot"; forgot.setAttribute("aria-describedby", "acct-forgot-hint");
     const form = el("form", "as-account__form", [email.box, pw.box, el("div", "as-row as-account__actions", [go, forgot])]);
     form.setAttribute("novalidate", "");
+    const wait = el("p", "sk-hint"); wait.id = "acct-wait"; wait.setAttribute("role", "status");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (go.disabled) return;
-      busy(go, t("acct.submitting"));
+      busy(go, t("acct.submitting")); wait.textContent = t("acct.wait");
       typedEmail = email.input.value.trim();
       const r = await ACCOUNT.signIn(email.input.value, pw.input.value);
       pw.input.value = ""; // the password is never left on screen or kept
@@ -160,7 +161,7 @@ function accountCard(box, onChange, redraw) {
       redraw(r.message, r.ok ? null : r.state === "empty" && !typedEmail ? "acct-email" : "acct-password");
     });
     const forgotHint = el("p", "sk-muted", t("acct.forgotHint")); forgotHint.id = "acct-forgot-hint";
-    card.append(form, forgotHint, el("p", "sk-muted", [t("acct.freeNote"), " ", outLink("", t("acct.privacyLink"), PRIVACY_URL), "."]));
+    card.append(form, wait, forgotHint, el("p", "sk-muted", [t("acct.freeNote"), " ", outLink("", t("acct.privacyLink"), PRIVACY_URL), "."]));
   }
   return card;
 }

@@ -171,6 +171,7 @@ export const STRINGS = {
   "acct.password": "Password",
   "acct.submit": "Sign in",
   "acct.submitting": "Signing in",
+  "acct.wait": "Signing you in. This takes a few seconds.",
   "acct.forgot": "Forgot password?",
   "acct.forgotHint": "Opens skillmerc.com in a new tab. First time signing in? Use it too: we email you a link to set a password.",
   "acct.freeNote": "Free needs no account. Nothing is sent until you press Sign in.",
