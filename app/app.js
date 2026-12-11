@@ -1,5 +1,5 @@
 import { browserLicence } from "./licence.js";
-import { useLicence, isPro, paintStrip } from "./gate.js";
+import { useLicence, isPro, paintStrip, saleOpen } from "./gate.js";
 import { mountTool } from "./tool.js";
 import { renderLicence, useAccount } from "./licence-view.js";
 import { browserAccount } from "./account.js";
@@ -32,7 +32,7 @@ function showTool() { proBox.hidden = true; toolBox.hidden = false; $("tool-inpu
 
 $("open-pro").addEventListener("click", () => showPro());
 if (account) $("open-signin").addEventListener("click", showSignIn);
-$("open-pro").textContent = t("licView.open");
+$("open-pro").textContent = t(saleOpen() ? "licView.open" : "licView.openSoon"); // task 3147: "About Pro" while the sale is off
 mountTool(toolBox, { isPro, onNeedPro: (m) => showPro(m), onFinish: () => { counter.finish(); import("./review-ask.js").then((m) => m.offerReview(toolBox, config), () => {}); } });
 paintPlan();
 if (account && location.hash === "#signin") showSignIn(); // the redeem page's "Open and sign in" link

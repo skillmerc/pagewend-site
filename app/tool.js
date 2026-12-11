@@ -1,6 +1,6 @@
 import { t } from "./strings.js";
 import { overLimit, FREE_LIMIT, allowed } from "./gate.js";
-import { readyLine, looksLikePdf } from "./book.js";
+import { readyLine, fileProblem, openProblem, drawProblem } from "./book.js";
 import { linkSummary } from "./links.js";
 import { exportPlan, estimateSizes, heavyPages, sizeWords, EMAIL_LIMIT, shownFormats, proBodyKey } from "./export-size.js";
 
@@ -45,7 +45,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
   async function take(file) {
     if (!file) return;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!looksLikePdf(bytes)) { say(t("tool.notPdf", { name: file.name }), "error"); return; }
+    const bad = fileProblem(bytes); if (bad) { say(t(bad, { name: file.name }), "error"); return; }
     return openBytes(bytes, file.name.replace(/\.pdf$/i, ""), false);
   }
 
@@ -70,7 +70,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
     say(t("tool.opening"));
     let opened;
     try { const mod = await import("./pdf.js"); opened = await mod.openPdf(bytes.slice()); opened.render = mod.renderPage; opened.extras = mod.pageExtras; await loadParts(); }
-    catch (e) { say(/password/i.test(String(e?.name) + String(e?.message)) ? t("tool.locked") : t("tool.cannotOpen"), "error"); return; }
+    catch (e) { say(t(openProblem(e)), "error"); return; }
     const over = sample ? null : overLimit(isPro(), opened.count);
     if (over) { opened.close(); say(t("tool.overFree", { count: over.count, max: FREE_LIMIT }), "error"); onNeedPro({ title: t("gate.title"), body: t("gate.limit", { max: FREE_LIMIT, count: over.count }) }); return; }
     const pages = [], dropped = [];
@@ -86,7 +86,7 @@ export function mountTool(box, { isPro, onNeedPro, onFinish = () => {} }) {
         bar.value = n;
         if (n === 1) lay(pages[0]);
       }
-    } catch { say(t("tool.pageFailed", { n: pages.length + 1 }), "error"); bar.hidden = true; card?.remove(); return; }
+    } catch (e) { say(t(drawProblem(e, opened.count), { n: pages.length + 1 }), "error"); bar.hidden = true; card?.remove(); return; }
     opened.close();
     bar.hidden = true;
     current.zoom = zoomer(bytes); // the PDF stays on this device only to draw zoom pictures

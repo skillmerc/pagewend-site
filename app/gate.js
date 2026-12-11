@@ -17,6 +17,8 @@ export function allowed(pro, feature, proFeatures = PRO_FEATURES) {
 }
 export const PRO_FEATURES = Object.freeze(["single-file", "wordpress", "bookshelf", "saved-looks"]); // Pro-only exports and tools, named once (later slices)
 
+export const saleOpen = (app = APP) => app.sale !== false && !!app.freemius?.productId;
+
 export const getProUrl = (app = APP) => new URL("#get-pro", app.landingUrl).href;
 
 export function paintStrip(strip, pro) { strip?.classList.toggle("as-strip--pro", !!pro); }

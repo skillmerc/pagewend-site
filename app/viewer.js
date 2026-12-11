@@ -5,7 +5,7 @@ export const VIEWER_HELPERS = { isLandscape, views, viewLabel, safeHref, foldTex
 
 export const VIEWER_WORDS = {
   prev: "Previous page", next: "Next page", zoomIn: "Zoom in", zoomOut: "Zoom out", pages: "Pages", pagesLabel: "Show all pages",
-  search: "Search this book", searchGo: "Search", results: "Search results", none: "No page has those words.",
+  search: "Search this book", searchGo: "Search", results: "Search results", none: "No page has those words.", noText: "This book has no text to search: its pages are pictures.",
   some: "{n} pages match.", one: "1 page matches.", close: "Close the search", goTo: "Go to page {n}", open: "Open {href} in a new tab",
   email: "Email {to}", page: "Page {n}", book: "Book", keys: "Arrow keys turn pages. Plus and minus zoom. Escape closes.",
 };
@@ -238,7 +238,8 @@ export function mountViewer(root, book, opts) {
     results.textContent = "";
     if (foldText(text).trim().length < 2) { found.hidden = true; return hits; }
     found.hidden = false;
-    foundLine.textContent = hits.length ? (hits.length === 1 ? word("one") : word("some", { n: hits.length })) : word("none");
+    var anyText = pages.some(function (p) { return typeof p.text === "string" && p.text.trim() !== ""; });
+    foundLine.textContent = hits.length ? (hits.length === 1 ? word("one") : word("some", { n: hits.length })) : anyText ? word("none") : word("noText");
     hits.forEach(function (h) {
       var li = make("li"), b = button("pw-v__hit"), mark = make("mark", null, h.match);
       b.append(make("strong", null, word("page", { n: h.page + 1 }) + ": "), doc.createTextNode(h.before), mark, doc.createTextNode(h.after));

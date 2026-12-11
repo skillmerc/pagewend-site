@@ -11,7 +11,7 @@ export default {
   ],
   "privacy": "Files you host. No share links, no reader stats.",
   "freeIncludes": "Books up to 24 pages, single page or spread view, and the folder export.",
-  "proIncludes": "Unlimited books, about 400 pages a book in one go.",
+  "proIncludes": "Unlimited books, up to about 400 pages each.",
   "prices": {
     "currency": "USD",
     "free": 0,

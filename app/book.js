@@ -32,6 +32,21 @@ export function viewLabel(view, total) {
 
 export const readyLine = (n) => `${n} ${n === 1 ? "page" : "pages"}, ready to turn. Nothing left your computer.`;
 
+export function fileProblem(bytes) {
+  const n = bytes?.byteLength ?? bytes?.length ?? 0;
+  return n === 0 ? "tool.empty" : looksLikePdf(bytes) ? null : "tool.notPdf";
+}
+export function openProblem(e) {
+  const m = String(e?.name) + " " + String(e?.message);
+  if (/password/i.test(m)) return "tool.locked";
+  if (/dynamically imported|failed to fetch|networkerror|fake worker|importing a module|module script|load failed/i.test(m)) return "tool.noReader";
+  return "tool.cannotOpen";
+}
+export function drawProblem(e, count) {
+  const m = String(e?.name) + " " + String(e?.message);
+  return e instanceof RangeError || /memory|alloc/i.test(m) ? "tool.memory" : Number(count) > 100 ? "tool.memoryMaybe" : "tool.pageFailed";
+}
+
 export function looksLikePdf(bytes) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   return b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d;

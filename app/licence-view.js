@@ -1,6 +1,6 @@
 import { t } from "./strings.js";
 import APP from "./config.js";
-import { getProUrl } from "./gate.js";
+import { getProUrl, saleOpen } from "./gate.js";
 import { RESET_URL, DELETE_URL, PRIVACY_URL } from "./account.js";
 
 const el = (tag, cls, kids = []) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of [].concat(kids)) if (k != null) e.append(typeof k === "string" ? document.createTextNode(k) : k); return e; };
@@ -24,11 +24,12 @@ export function getProLink(cls = "sk-btn sk-btn--primary") {
   return a;
 }
 
-export function renderLicence(box, licence, { onChange, onBack, message = null, focusId = null } = {}) {
+export function renderLicence(box, licence, { onChange, onBack, message = null, focusId = null, sale = saleOpen() } = {}) {
   box.textContent = "";
   const st = licence.status();
-  const redraw = (m, f = null) => renderLicence(box, licence, { onChange, onBack, message: m, focusId: f });
-  const title = el("h1", "as-h1", t("licView.title")); title.tabIndex = -1;
+  const soon = !sale && !st.pro;
+  const redraw = (m, f = null) => renderLicence(box, licence, { onChange, onBack, message: m, focusId: f, sale });
+  const title = el("h1", "as-h1", t(soon ? "licView.titleSoon" : "licView.title")); title.tabIndex = -1;
   box.append(el("div", "as-bar", [title, button(t("licView.back"), "", onBack)]));
   if (message) {
     const n = el("div", `sk-notice sk-notice--${message.kind}`, [noticeIcon(message.kind), el("p", "sk-notice__title", message.title), message.body ? el("p", "sk-notice__body", message.body) : null]);
@@ -38,7 +39,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
   if (ACCOUNT && (!st.pro || ACCOUNT.status())) box.append(accountCard(box, onChange, redraw));
   const card = el("section", "sk-card as-card");
   card.append(el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.plan")), el("span", `sk-pill sk-pill--${st.pro ? "pro" : "free"}`, st.label)]));
-  card.append(el("p", "", st.detail));
+  card.append(el("p", "", soon ? t("licView.detailSoon") : st.detail));
   if (st.pro && st.seats) card.append(el("p", "sk-muted", t("licView.seats", st.seats)));
   card.append(el("ul", "as-compare", t("licView.compare").split("\n").map((line) => el("li", "sk-muted", line))));
   if (st.pro) {
@@ -46,7 +47,7 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
       busy(check, t("licView.checking"));
       const r = await licence.validate({ force: true });
       onChange?.();
-      redraw(r.stopped ? { kind: "error", ...r.message } : r.trouble ? { kind: "info", title: r.message.title } : { kind: "success", title: t("licView.checked") });
+      redraw(r.stopped ? { kind: "error", ...r.message } : r.trouble ? { kind: "info", title: r.message.title } : !sale ? { kind: "info", title: t("licView.notChecked") } : { kind: "success", title: t("licView.checked") });
     });
     const free = button(t("licView.free"), "", async () => {
       busy(free, t("licView.freeing"));
@@ -55,6 +56,8 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
       redraw({ kind: r.seatMayBeHeld ? "info" : "success", ...r.message });
     });
     card.append(el("div", "as-row", [free, check]), el("p", "sk-muted", t("licView.freeHint")));
+  } else if (soon) {
+    card.append(el("p", "as-soon", t("licView.soon")));
   } else {
     card.append(el("div", "as-row", [getProLink()]));
     const input = el("input", "sk-input"); input.id = "licence-key"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false;
@@ -72,7 +75,11 @@ export function renderLicence(box, licence, { onChange, onBack, message = null, 
     card.append(el("h3", "as-h3", t("licView.haveKey")), form);
   }
   box.append(card);
-  box.append(el("section", "sk-card as-card", [
+  box.append(el("section", "sk-card as-card", soon ? [
+    el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.sentTitle"))]),
+    el("p", "", t("licView.privacySoon")),
+    el("p", "sk-muted", t("licView.version", { version: APP.version })),
+  ] : [
     el("div", "sk-card__head", [el("h2", "sk-card__label", t("licView.sentTitle"))]),
     el("p", "", t("licView.privacy")),
     el("p", "sk-muted", t("licView.honour")),
